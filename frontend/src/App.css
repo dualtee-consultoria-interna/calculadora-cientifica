@@ -5,3 +5,12 @@
   align-items: flex-start;
   padding: 24px 16px;
 }
+
+.calculator {
+  width: 100%;
+  max-width: 360px;
+  background: #16213e;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}

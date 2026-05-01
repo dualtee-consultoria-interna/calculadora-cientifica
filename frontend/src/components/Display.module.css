@@ -1,0 +1,35 @@
+.display {
+  background: #0f0f1a;
+  padding: 20px 20px 16px;
+  border-radius: 12px 12px 0 0;
+  text-align: right;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.expression {
+  font-size: 0.875rem;
+  color: #888;
+  min-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current {
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.currentError {
+  font-size: 1.1rem;
+  color: #ff6b6b;
+}
