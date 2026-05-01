@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+    networks:
+      - calc-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - calc-network
+    # Note: in production the frontend build needs VITE_API_URL set to the
+    # publicly accessible backend URL. Inside this network the backend is
+    # reachable as http://backend:5000, but Vite env vars are baked at build
+    # time so they must point to the URL clients in browsers will use.
+
+networks:
+  calc-network:
+    driver: bridge
