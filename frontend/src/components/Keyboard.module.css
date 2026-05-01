@@ -1,0 +1,74 @@
+.keyboard {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.btn {
+  height: 56px;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  transition: background 0.1s, transform 0.05s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btnNumber {
+  background: #1e2a4a;
+  color: #fff;
+}
+
+.btnNumber:hover {
+  background: #243358;
+}
+
+.btnOperator {
+  background: #2d3a6b;
+  color: #a0b4ff;
+}
+
+.btnOperator:hover {
+  background: #364480;
+}
+
+.btnEquals {
+  background: #6c63ff;
+  color: #fff;
+}
+
+.btnEquals:hover {
+  background: #7c74ff;
+}
+
+.btnClear {
+  background: #4a1a2e;
+  color: #ff8fab;
+}
+
+.btnClear:hover {
+  background: #5c2238;
+}
+
+.btnSpecial {
+  background: #1e2a4a;
+  color: #aaa;
+  font-size: 0.95rem;
+}
+
+.btnSpecial:hover {
+  background: #243358;
+}

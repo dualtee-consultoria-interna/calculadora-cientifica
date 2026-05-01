@@ -1,5 +1,6 @@
 import './App.css'
 import Display from './components/Display'
+import Keyboard from './components/Keyboard'
 
 export default function App() {
   return (
@@ -10,6 +11,13 @@ export default function App() {
           previousInput=""
           operator={null}
           error={null}
+        />
+        <Keyboard
+          onNumber={() => undefined}
+          onOperator={() => undefined}
+          onEquals={() => undefined}
+          onClear={() => undefined}
+          onDelete={() => undefined}
         />
       </div>
     </div>
