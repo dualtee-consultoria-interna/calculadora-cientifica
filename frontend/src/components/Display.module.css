@@ -8,6 +8,7 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 4px;
+  overflow: hidden;
 }
 
 .expression {
@@ -27,9 +28,26 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   line-height: 1.2;
+  max-width: 100%;
 }
 
 .currentError {
   font-size: 1.1rem;
   color: #ff6b6b;
+}
+
+/* Mobile: ≤480px — keep display readable */
+@media (max-width: 480px) {
+  .display {
+    padding: 16px 14px 12px;
+    min-height: 90px;
+  }
+
+  .current {
+    font-size: 2rem;
+  }
+
+  .expression {
+    font-size: 0.8rem;
+  }
 }

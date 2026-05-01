@@ -34,6 +34,7 @@
 
 .btn {
   height: 48px;
+  min-height: 44px;
   border-radius: 10px;
   font-size: 1rem;
   font-weight: 500;
@@ -42,6 +43,7 @@
   align-items: center;
   justify-content: center;
   user-select: none;
+  touch-action: manipulation;
 }
 
 .btn:active {
@@ -119,4 +121,36 @@
   background: #1a5c80;
   color: #fff;
   font-weight: 700;
+}
+
+/* Mobile: ≤480px — larger touch targets */
+@media (max-width: 480px) {
+  .keyboard {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+
+  .grid {
+    gap: 6px;
+  }
+
+  .sciRow,
+  .angleRow {
+    gap: 5px;
+  }
+
+  .btn {
+    height: 52px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+  }
+
+  .btnScientific {
+    font-size: 0.85rem;
+  }
+
+  .btnAngle {
+    font-size: 0.75rem;
+  }
 }
