@@ -1,5 +1,6 @@
 import './App.css'
 import Display from './components/Display'
+import History from './components/History'
 import Keyboard from './components/Keyboard'
 
 export default function App() {
@@ -22,6 +23,9 @@ export default function App() {
           angleUnit="deg"
           onAngleUnit={() => undefined}
         />
+      </div>
+      <div className="historyPanel">
+        <History entries={[]} onUse={() => undefined} onClear={() => undefined} />
       </div>
     </div>
   )
