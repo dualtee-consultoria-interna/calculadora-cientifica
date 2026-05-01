@@ -27,11 +27,6 @@ function loadAngleUnit(): AngleUnit {
   return 'deg'
 }
 
-function toRad(value: number, unit: AngleUnit): number {
-  if (unit === 'rad') return value
-  if (unit === 'grad') return (value * Math.PI) / 200
-  return (value * Math.PI) / 180
-}
 
 export interface UseCalculatorReturn {
   currentInput: string
@@ -172,20 +167,14 @@ export function useCalculator(): UseCalculatorReturn {
     }
     try {
       let calcResult: number
-      // TODO(DUA-27): replace with ApiService.sin/cos/tan/sqrt/log
       switch (fn) {
-        case 'sin':  calcResult = Math.sin(toRad(value, angleUnit));  break
-        case 'cos':  calcResult = Math.cos(toRad(value, angleUnit));  break
-        case 'tan':  calcResult = Math.tan(toRad(value, angleUnit));  break
-        case 'sqrt':
-          if (value < 0) throw new Error('sqrt of negative number')
-          calcResult = Math.sqrt(value)
-          break
-        case 'log':
-          if (value <= 0) throw new Error('log of non-positive number')
-          calcResult = Math.log10(value)
-          break
+        case 'sin':  ({ result: calcResult } = await ApiService.sin(value, angleUnit));  break
+        case 'cos':  ({ result: calcResult } = await ApiService.cos(value, angleUnit));  break
+        case 'tan':  ({ result: calcResult } = await ApiService.tan(value, angleUnit));  break
+        case 'sqrt': ({ result: calcResult } = await ApiService.sqrt(value));            break
+        case 'log':  ({ result: calcResult } = await ApiService.log(value));             break
         case 'ln':
+          // ln not in API — compute locally
           if (value <= 0) throw new Error('ln of non-positive number')
           calcResult = Math.log(value)
           break
