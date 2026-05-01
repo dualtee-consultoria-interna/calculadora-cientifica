@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import './App.css'
 import Display from './components/Display'
 import History from './components/History'
@@ -11,9 +12,34 @@ export default function App() {
     handleClear, handleDelete, setAngleUnit, handleUseHistoryEntry, handleClearHistory,
   } = useCalculator()
 
+  // Keyboard event → calculator button mapping
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const k = e.key
+      if (/^[0-9]$/.test(k)) { handleNumber(k); return }
+      if (k === '.') { handleNumber('.'); return }
+      if (k === '+') { handleOperator('+'); return }
+      if (k === '-') { handleOperator('-'); return }
+      if (k === '*') { handleOperator('×'); return }
+      if (k === '/') { e.preventDefault(); handleOperator('÷'); return }
+      if (k === '%') { handleOperator('%'); return }
+      if (k === 'Enter' || k === '=') { handleEquals(); return }
+      if (k === 'Backspace') { handleDelete(); return }
+      if (k === 'Escape') { handleClear(); return }
+      if (k === 's') { handleScientific('sin'); return }
+      if (k === 'c') { handleScientific('cos'); return }
+      if (k === 't') { handleScientific('tan'); return }
+      if (k === 'r') { handleScientific('sqrt'); return }
+      if (k === 'l') { handleScientific('log'); return }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [handleNumber, handleOperator, handleScientific, handleEquals, handleClear, handleDelete])
+
   return (
     <div className="app">
-      <div className="calculator">
+      <main className="calculator" aria-label="scientific calculator">
         <Display
           currentInput={currentInput}
           previousInput={previousInput}
@@ -30,14 +56,14 @@ export default function App() {
           angleUnit={angleUnit}
           onAngleUnit={setAngleUnit}
         />
-      </div>
-      <div className="historyPanel">
+      </main>
+      <aside className="historyPanel" aria-label="calculation history">
         <History
           entries={history}
           onUse={handleUseHistoryEntry}
           onClear={handleClearHistory}
         />
-      </div>
+      </aside>
     </div>
   )
 }
