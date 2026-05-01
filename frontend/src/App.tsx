@@ -15,9 +15,12 @@ export default function App() {
         <Keyboard
           onNumber={() => undefined}
           onOperator={() => undefined}
+          onScientific={() => undefined}
           onEquals={() => undefined}
           onClear={() => undefined}
           onDelete={() => undefined}
+          angleUnit="deg"
+          onAngleUnit={() => undefined}
         />
       </div>
     </div>

@@ -1,14 +1,18 @@
+import type { AngleUnit } from '@calc/shared/types/index'
 import styles from './Keyboard.module.css'
 
 interface KeyboardProps {
   onNumber: (n: string) => void
   onOperator: (op: string) => void
+  onScientific: (fn: string) => void
   onEquals: () => void
   onClear: () => void
   onDelete: () => void
+  angleUnit: AngleUnit
+  onAngleUnit: (unit: AngleUnit) => void
 }
 
-type BtnVariant = 'number' | 'operator' | 'equals' | 'clear' | 'special'
+type BtnVariant = 'number' | 'operator' | 'equals' | 'clear' | 'special' | 'scientific'
 
 interface BtnDef {
   label: string
@@ -17,8 +21,24 @@ interface BtnDef {
   action: () => void
 }
 
-export default function Keyboard({ onNumber, onOperator, onEquals, onClear, onDelete }: KeyboardProps) {
-  const rows: BtnDef[][] = [
+export default function Keyboard({
+  onNumber, onOperator, onScientific, onEquals, onClear, onDelete, angleUnit, onAngleUnit,
+}: KeyboardProps) {
+  const sciRows: BtnDef[][] = [
+    [
+      { label: 'sin', ariaLabel: 'sine',              variant: 'scientific', action: () => onScientific('sin') },
+      { label: 'cos', ariaLabel: 'cosine',             variant: 'scientific', action: () => onScientific('cos') },
+      { label: 'tan', ariaLabel: 'tangent',            variant: 'scientific', action: () => onScientific('tan') },
+      { label: '√',   ariaLabel: 'square root',        variant: 'scientific', action: () => onScientific('sqrt') },
+    ],
+    [
+      { label: 'log', ariaLabel: 'base-10 logarithm',  variant: 'scientific', action: () => onScientific('log') },
+      { label: 'ln',  ariaLabel: 'natural logarithm',  variant: 'scientific', action: () => onScientific('ln') },
+      { label: 'xʸ',  ariaLabel: 'x to the power y',  variant: 'scientific', action: () => onScientific('power') },
+    ],
+  ]
+
+  const basicRows: BtnDef[][] = [
     [
       { label: 'C',  ariaLabel: 'clear',              variant: 'clear',    action: onClear },
       { label: '⌫',  ariaLabel: 'backspace',           variant: 'special',  action: onDelete },
@@ -52,17 +72,51 @@ export default function Keyboard({ onNumber, onOperator, onEquals, onClear, onDe
   ]
 
   const variantClass: Record<BtnVariant, string> = {
-    number:   styles.btnNumber,
-    operator: styles.btnOperator,
-    equals:   styles.btnEquals,
-    clear:    styles.btnClear,
-    special:  styles.btnSpecial,
+    number:     styles.btnNumber,
+    operator:   styles.btnOperator,
+    equals:     styles.btnEquals,
+    clear:      styles.btnClear,
+    special:    styles.btnSpecial,
+    scientific: styles.btnScientific,
   }
+
+  const angleUnits: AngleUnit[] = ['deg', 'rad', 'grad']
 
   return (
     <div className={styles.keyboard}>
+      <div className={styles.sciSection}>
+        {sciRows.map((row, ri) => (
+          <div key={ri} className={styles.sciRow}>
+            {row.map((btn) => (
+              <button
+                key={btn.ariaLabel}
+                className={`${styles.btn} ${variantClass[btn.variant]}`}
+                aria-label={btn.ariaLabel}
+                onClick={btn.action}
+                type="button"
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className={styles.angleRow} role="group" aria-label="angle unit selector">
+          {angleUnits.map((unit) => (
+            <button
+              key={unit}
+              className={`${styles.btn} ${styles.btnAngle}${angleUnit === unit ? ` ${styles.btnAngleActive}` : ''}`}
+              aria-label={`angle unit ${unit}`}
+              aria-pressed={angleUnit === unit}
+              onClick={() => onAngleUnit(unit)}
+              type="button"
+            >
+              {unit.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className={styles.grid}>
-        {rows.flat().map((btn) => (
+        {basicRows.flat().map((btn) => (
           <button
             key={btn.ariaLabel}
             className={`${styles.btn} ${variantClass[btn.variant]}`}

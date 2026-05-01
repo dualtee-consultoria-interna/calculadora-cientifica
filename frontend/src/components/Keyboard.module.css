@@ -11,10 +11,31 @@
   gap: 8px;
 }
 
+.sciSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #1e2a4a;
+  margin-bottom: 4px;
+}
+
+.sciRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.angleRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
 .btn {
-  height: 56px;
+  height: 48px;
   border-radius: 10px;
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 500;
   transition: background 0.1s, transform 0.05s;
   display: flex;
@@ -71,4 +92,31 @@
 
 .btnSpecial:hover {
   background: #243358;
+}
+
+.btnScientific {
+  background: #0d2440;
+  color: #7ec8e3;
+  font-size: 0.9rem;
+}
+
+.btnScientific:hover {
+  background: #102d4e;
+}
+
+.btnAngle {
+  background: #0d1f33;
+  color: #7ec8e3;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+}
+
+.btnAngle:hover {
+  background: #102d4e;
+}
+
+.btnAngleActive {
+  background: #1a5c80;
+  color: #fff;
+  font-weight: 700;
 }
