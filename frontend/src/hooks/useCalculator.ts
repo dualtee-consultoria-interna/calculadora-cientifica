@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import type { AngleUnit, HistoryEntry } from '@calc/shared/types/index'
+import { ApiService } from '../services/api'
 
 const LS_HISTORY = 'calc_history'
 const LS_ANGLE_UNIT = 'calc_angle_unit'
@@ -137,16 +138,12 @@ export function useCalculator(): UseCalculatorReturn {
     const b = parseFloat(currentInput)
     try {
       let calcResult: number
-      // TODO(DUA-26): replace with ApiService.add/subtract/multiply/divide/power
       switch (operation) {
-        case '+':  calcResult = a + b;                       break
-        case '-':  calcResult = a - b;                       break
-        case '×':  calcResult = a * b;                       break
-        case '÷':
-          if (b === 0) throw new Error('Division by zero')
-          calcResult = a / b
-          break
-        case 'xʸ': calcResult = Math.pow(a, b);             break
+        case '+':  ({ result: calcResult } = await ApiService.add(a, b));       break
+        case '-':  ({ result: calcResult } = await ApiService.subtract(a, b));  break
+        case '×':  ({ result: calcResult } = await ApiService.multiply(a, b));  break
+        case '÷':  ({ result: calcResult } = await ApiService.divide(a, b));    break
+        case 'xʸ': ({ result: calcResult } = await ApiService.power(a, b, angleUnit)); break
         default: return
       }
       setCurrentInput(String(calcResult))
@@ -158,7 +155,7 @@ export function useCalculator(): UseCalculatorReturn {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error')
     }
-  }, [operation, previousInput, currentInput, addHistoryEntry])
+  }, [operation, previousInput, currentInput, angleUnit, addHistoryEntry])
 
   const handleScientific = useCallback(async (fn: string) => {
     setError(null)
