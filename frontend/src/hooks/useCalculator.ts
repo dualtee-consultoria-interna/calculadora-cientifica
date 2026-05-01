@@ -27,7 +27,6 @@ function loadAngleUnit(): AngleUnit {
   return 'deg'
 }
 
-
 export interface UseCalculatorReturn {
   currentInput: string
   previousInput: string
@@ -57,6 +56,16 @@ export function useCalculator(): UseCalculatorReturn {
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory)
   const [waitingForOperand, setWaitingForOperand] = useState(false)
 
+  // On mount: load history from API (source of truth); fallback to localStorage
+  useEffect(() => {
+    ApiService.getHistory()
+      .then(entries => setHistory(entries))
+      .catch(() => {
+        // Backend unavailable — keep localStorage data silently
+      })
+  }, [])
+
+  // Persist history to localStorage on every change
   useEffect(() => {
     try {
       localStorage.setItem(LS_HISTORY, JSON.stringify(history))
@@ -114,16 +123,21 @@ export function useCalculator(): UseCalculatorReturn {
     setWaitingForOperand(true)
   }, [currentInput])
 
-  const addHistoryEntry = useCallback((op: string, operands: number[], res: number) => {
-    const entry: HistoryEntry = {
-      id: crypto.randomUUID(),
-      operation: op,
-      operands,
-      result: res,
-      timestamp: new Date().toISOString(),
+  const addHistoryEntry = useCallback(async (op: string, operands: number[], res: number) => {
+    try {
+      const apiEntry = await ApiService.addHistory(op, operands, res)
+      setHistory(prev => [...prev, apiEntry])
+    } catch {
+      // Backend unavailable — create local entry
+      const entry: HistoryEntry = {
+        id: crypto.randomUUID(),
+        operation: op,
+        operands,
+        result: res,
+        timestamp: new Date().toISOString(),
+      }
+      setHistory(prev => [...prev, entry])
     }
-    setHistory(prev => [...prev, entry])
-    return entry
   }, [])
 
   const handleEquals = useCallback(async () => {
@@ -134,10 +148,10 @@ export function useCalculator(): UseCalculatorReturn {
     try {
       let calcResult: number
       switch (operation) {
-        case '+':  ({ result: calcResult } = await ApiService.add(a, b));       break
-        case '-':  ({ result: calcResult } = await ApiService.subtract(a, b));  break
-        case '×':  ({ result: calcResult } = await ApiService.multiply(a, b));  break
-        case '÷':  ({ result: calcResult } = await ApiService.divide(a, b));    break
+        case '+':  ({ result: calcResult } = await ApiService.add(a, b));             break
+        case '-':  ({ result: calcResult } = await ApiService.subtract(a, b));        break
+        case '×':  ({ result: calcResult } = await ApiService.multiply(a, b));        break
+        case '÷':  ({ result: calcResult } = await ApiService.divide(a, b));          break
         case 'xʸ': ({ result: calcResult } = await ApiService.power(a, b, angleUnit)); break
         default: return
       }
@@ -146,7 +160,7 @@ export function useCalculator(): UseCalculatorReturn {
       setPreviousInput('')
       setOperation(null)
       setWaitingForOperand(true)
-      addHistoryEntry(operation, [a, b], calcResult)
+      await addHistoryEntry(operation, [a, b], calcResult)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error')
     }
@@ -174,7 +188,6 @@ export function useCalculator(): UseCalculatorReturn {
         case 'sqrt': ({ result: calcResult } = await ApiService.sqrt(value));            break
         case 'log':  ({ result: calcResult } = await ApiService.log(value));             break
         case 'ln':
-          // ln not in API — compute locally
           if (value <= 0) throw new Error('ln of non-positive number')
           calcResult = Math.log(value)
           break
@@ -183,7 +196,7 @@ export function useCalculator(): UseCalculatorReturn {
       setCurrentInput(String(calcResult))
       setResult(calcResult)
       setWaitingForOperand(true)
-      addHistoryEntry(fn, [value], calcResult)
+      await addHistoryEntry(fn, [value], calcResult)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error')
     }
@@ -215,6 +228,9 @@ export function useCalculator(): UseCalculatorReturn {
 
   const handleClearHistory = useCallback(() => {
     setHistory([])
+    ApiService.clearHistory().catch(() => {
+      // Backend unavailable — cleared locally only
+    })
   }, [])
 
   return {
