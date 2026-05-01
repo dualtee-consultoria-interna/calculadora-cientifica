@@ -1,5 +1,30 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import type { AngleUnit, HistoryEntry } from '@calc/shared/types/index'
+
+const LS_HISTORY = 'calc_history'
+const LS_ANGLE_UNIT = 'calc_angle_unit'
+
+function loadHistory(): HistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(LS_HISTORY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed as HistoryEntry[]
+  } catch {
+    return []
+  }
+}
+
+function loadAngleUnit(): AngleUnit {
+  try {
+    const raw = localStorage.getItem(LS_ANGLE_UNIT)
+    if (raw === 'deg' || raw === 'rad' || raw === 'grad') return raw
+  } catch {
+    // ignore
+  }
+  return 'deg'
+}
 
 function toRad(value: number, unit: AngleUnit): number {
   if (unit === 'rad') return value
@@ -31,10 +56,26 @@ export function useCalculator(): UseCalculatorReturn {
   const [previousInput, setPreviousInput] = useState('')
   const [operation, setOperation] = useState<string | null>(null)
   const [result, setResult] = useState<number | null>(null)
-  const [angleUnit, setAngleUnitState] = useState<AngleUnit>('deg')
+  const [angleUnit, setAngleUnitState] = useState<AngleUnit>(loadAngleUnit)
   const [error, setError] = useState<string | null>(null)
-  const [history, setHistory] = useState<HistoryEntry[]>([])
+  const [history, setHistory] = useState<HistoryEntry[]>(loadHistory)
   const [waitingForOperand, setWaitingForOperand] = useState(false)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LS_HISTORY, JSON.stringify(history))
+    } catch {
+      // ignore quota errors
+    }
+  }, [history])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LS_ANGLE_UNIT, angleUnit)
+    } catch {
+      // ignore
+    }
+  }, [angleUnit])
 
   const handleNumber = useCallback((n: string) => {
     setError(null)
@@ -98,14 +139,14 @@ export function useCalculator(): UseCalculatorReturn {
       let calcResult: number
       // TODO(DUA-26): replace with ApiService.add/subtract/multiply/divide/power
       switch (operation) {
-        case '+':  calcResult = a + b;                                    break
-        case '-':  calcResult = a - b;                                    break
-        case '×':  calcResult = a * b;                                    break
+        case '+':  calcResult = a + b;                       break
+        case '-':  calcResult = a - b;                       break
+        case '×':  calcResult = a * b;                       break
         case '÷':
           if (b === 0) throw new Error('Division by zero')
           calcResult = a / b
           break
-        case 'xʸ': calcResult = Math.pow(a, b);                          break
+        case 'xʸ': calcResult = Math.pow(a, b);             break
         default: return
       }
       setCurrentInput(String(calcResult))
@@ -136,9 +177,9 @@ export function useCalculator(): UseCalculatorReturn {
       let calcResult: number
       // TODO(DUA-27): replace with ApiService.sin/cos/tan/sqrt/log
       switch (fn) {
-        case 'sin':  calcResult = Math.sin(toRad(value, angleUnit));            break
-        case 'cos':  calcResult = Math.cos(toRad(value, angleUnit));            break
-        case 'tan':  calcResult = Math.tan(toRad(value, angleUnit));            break
+        case 'sin':  calcResult = Math.sin(toRad(value, angleUnit));  break
+        case 'cos':  calcResult = Math.cos(toRad(value, angleUnit));  break
+        case 'tan':  calcResult = Math.tan(toRad(value, angleUnit));  break
         case 'sqrt':
           if (value < 0) throw new Error('sqrt of negative number')
           calcResult = Math.sqrt(value)
