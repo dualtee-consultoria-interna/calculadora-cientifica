@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import pinoHttp from 'pino-http';
+import logger from './logger';
 import { errorHandler } from './middleware/errorHandler';
 import calculatorRoutes from './routes/calculator';
 import scientificRoutes from './routes/scientific';
@@ -11,7 +12,8 @@ const app = express();
 app.use(express.json());
 app.use(cors({ origin: 'http://localhost:3000' }));
 if (process.env.NODE_ENV !== 'test') {
-  app.use(pinoHttp());
+  // Share the same pino instance so all logs go through one stream/transport
+  app.use(pinoHttp({ logger }));
 }
 
 app.get('/health', (_req, res) => {
