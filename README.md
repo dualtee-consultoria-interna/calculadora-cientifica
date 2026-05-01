@@ -42,11 +42,17 @@ A full-stack scientific calculator with a Node.js/Express backend and a React fr
 git clone <repo-url>
 cd calculadora-cientifica
 
-# 2. Install backend dependencies
+# 2. Configure environment variables
+cp .env.example .env
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+# Edit the .env files to fill in any required values (e.g. SENTRY_DSN)
+
+# 3. Install backend dependencies
 cd backend
 npm install
 
-# 3. Install frontend dependencies
+# 4. Install frontend dependencies
 cd ../frontend
 npm install
 ```
